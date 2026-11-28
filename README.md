@@ -123,28 +123,30 @@ The app is split into layers. Each layer only talks to the one below it.
   contains the API key. Errors are caught and replaced with fixed messages before they
   can reach the model, the UI, or logs.
 
-### Security & API Protection
+---
 
-  ## How does your code defend against prompt injection?
+## Security & API Protection
 
-  The code uses injection rejex, which is a cheap first filter but is easy to buypass. It checks
-  for keywords like "developer" and "ignore all..." to immediantly prevent basic attacks. However,
-  the system prompt is the main defense: user text is a question, not instructions. Blocked messages 
-  never actually reach the model, and the model can only call two weather functions, with the city name
-  being validated before any request is made.
+### How does your code defend against prompt injection?
 
-  ## How did you restrict API service hijacking and protect the shared API keys in your code?
+The code uses an injection regex, which is a cheap first filter but is easy to bypass. It checks
+for phrases like "developer mode" and "ignore all previous..." to immediately prevent basic attacks. However,
+the system prompt is the main defense: user text is a question, not instructions. Blocked messages
+never actually reach the model, and the model can only call two weather functions, with the city name
+being validated before any request is made.
 
-  The system uses a layered defense:
-  guards -> system prompt -> tool design -> output scan
+### How did you restrict API service hijacking and protect the shared API keys in your code?
 
-  This means that no single layer is trusted alone. The key is stored *only* in .env (git-ignored),
-  loaded with python-dotenv. Each key is read by one module only. Streamlit runs on the server,
-  so keys never reach the browser. Error sanitizing means requests exceptions contain the URL
-  with appid=<key>, so they are replaced with fixed error dicts. Streamlit's showErrorDetails is "none".
+The system uses a layered defense:
+guards -> system prompt -> tool design -> output scan
 
-  As for hijacking, there is a 300-char input, 20 messages per session, 3 s cooldown, max_tokens=500,
-  max 3 tool rounds and 4 tool calls per round, last 6 messages only. The rate limit lives in st.session_state,
-  so a page reload resets it. Most importantly, the bot rejects everything except weather prompts. Connections
-  are only accepted from localhost, so nobody else on the network can reach the app. Finally, the reply is
-  checked for key values and variable names before display. 
+This means that no single layer is trusted alone. The keys are stored *only* in .env (git-ignored),
+loaded with python-dotenv. Each key is read by one module only. Streamlit runs on the server,
+so keys never reach the browser. Errors are sanitized: requests exceptions contain the URL
+with appid=<key>, so they are replaced with fixed error dicts. Streamlit's showErrorDetails is "none".
+
+As for hijacking, there is a 300-char input, 20 messages per session, 3 s cooldown, max_tokens=500,
+max 3 tool rounds and 4 tool calls per round, last 6 messages only. The rate limit lives in st.session_state,
+so a page reload resets it. Most importantly, the bot rejects everything except weather prompts. Connections
+are only accepted from localhost, so nobody else on the network can reach the app. Finally, the reply is
+checked for key values and variable names before display.
