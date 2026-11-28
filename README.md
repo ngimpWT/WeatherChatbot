@@ -90,7 +90,7 @@ The app is split into layers. Each layer only talks to the one below it.
 | `agent.py` | Builds the `ChatXAI` model, holds the system prompt, and runs the tool-calling loop. The only file that reads `XAI_API_KEY`. |
 | `tools.py` | Two LangChain `@tool` wrappers. Their docstrings tell the model when to use current weather and when to use the forecast. |
 | `weather_api.py` | OpenWeather HTTP calls, city validation, parsing, and 5-day forecast aggregation. No LLM code. The only file that reads `OPENWEATHER_API_KEY`. |
-| `.streamlit/config.toml` | Hides exception details in the browser (`showErrorDetails = "none"`). |
+| `.streamlit/config.toml` | Hides exception details in the browser (`showErrorDetails = "none"`) and only accepts connections from this computer (`address = "localhost"`). |
 | `tests/` | pytest suite, fully mocked (see above). |
 
 ### How a message flows

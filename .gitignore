@@ -1,5 +1,6 @@
 # Secrets: never commit real keys
 .env
+.streamlit/secrets.toml
 
 # Python / tooling
 .venv/

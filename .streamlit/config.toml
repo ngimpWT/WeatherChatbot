@@ -2,3 +2,8 @@
 # Never show exception messages or tracebacks in the browser.
 # (app.py already catches pipeline errors; this is a second layer.)
 showErrorDetails = "none"
+
+[server]
+# Only accept connections from this computer, so nobody else on the
+# network can use the app (and the shared API key).
+address = "localhost"
