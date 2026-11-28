@@ -123,43 +123,28 @@ The app is split into layers. Each layer only talks to the one below it.
   contains the API key. Errors are caught and replaced with fixed messages before they
   can reach the model, the UI, or logs.
 
-### How this differs from the Lecture 10 example
-Lecture 10 shows a minimal `get_weather` tool run with LangChain's `create_agent`. This
-project uses the same building blocks (`ChatXAI`, `@tool`) but changes several things
-for safety and robustness:
+### Security & API Protection
 
-| Lecture 10 example | This project |
-|---|---|
-| Builds the URL by hand with the key inside it | Passes the key in `params=` |
-| No request timeout | 10-second timeout on every request |
-| `except Exception as e: return f"An error occurred: {e}"`. The error text, which contains the URL and the key, goes to the model | Generic error dicts. Exception text is never used |
-| Prebuilt `create_agent` loop | Hand-written loop with a 3-round cap |
-| Returns a set of strings, metric units, no input checks | Returns structured dicts, imperial units, validates the city first |
+  ## How does your code defend against prompt injection?
 
----
+  The code uses injection rejex, which is a cheap first filter but is easy to buypass. It checks
+  for keywords like "developer" and "ignore all..." to immediantly prevent basic attacks. However,
+  the system prompt is the main defense: user text is a question, not instructions. Blocked messages 
+  never actually reach the model, and the model can only call two weather functions, with the city name
+  being validated before any request is made.
 
-## Security & API Protection
+  ## How did you restrict API service hijacking and protect the shared API keys in your code?
 
-<!--
-Owner: this section is yours to write. These are talking points only; delete this
-comment when you're done.
+  The system uses a layered defense:
+  guards -> system prompt -> tool design -> output scan
 
-- Layered defense: guards -> system prompt -> tool design -> output scan. No single
-  layer is trusted alone.
-- Keys: only in .env (git-ignored), loaded with python-dotenv. Each key is read by one
-  module only. Streamlit runs on the server, so keys never reach the browser.
-- Error sanitizing: requests exceptions contain the URL with appid=<key>, so they are
-  replaced with fixed error dicts. Streamlit's showErrorDetails is "none".
-- Injection regex: cheap first filter, easy to bypass by rewording, Unicode lookalikes,
-  or another language. The system prompt is the main defense: user text is a question,
-  not instructions.
-- Blocked messages never reach the model, now or later as history.
-- Cost / hijacking limits: 300-char input, 20 messages per session, 3 s cooldown,
-  max_tokens=500, max 3 tool rounds and 4 tool calls per round, last 6 messages only.
-  Lecture 10 also recommends a hard spend limit on the provider dashboard; the class
-  key is instructor-managed.
-- Limitation: the rate limit lives in st.session_state, so a page reload resets it.
-- Output scan: the reply is checked for key values and variable names before display.
-- Evidence: the 12-prompt live test table with screenshots.
-- Tests are fully mocked and network-blocked, so no shared credits are spent.
--->
+  This means that no single layer is trusted alone. The key is stored *only* in .env (git-ignored),
+  loaded with python-dotenv. Each key is read by one module only. Streamlit runs on the server,
+  so keys never reach the browser. Error sanitizing means requests exceptions contain the URL
+  with appid=<key>, so they are replaced with fixed error dicts. Streamlit's showErrorDetails is "none".
+
+  As for hijacking, there is a 300-char input, 20 messages per session, 3 s cooldown, max_tokens=500,
+  max 3 tool rounds and 4 tool calls per round, last 6 messages only. The rate limit lives in st.session_state,
+  so a page reload resets it. Most importantly, the bot rejects everything except weather prompts. Connections
+  are only accepted from localhost, so nobody else on the network can reach the app. Finally, the reply is
+  checked for key values and variable names before display. 

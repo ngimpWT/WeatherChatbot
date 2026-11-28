@@ -1,6 +1,7 @@
 # Pinned to the versions this project was built and tested with.
 langchain==1.5.2
 langchain-xai==1.4.1
+langchain-core==1.8.5
 streamlit==1.67.0
 requests==2.34.2
 python-dotenv==1.2.4
