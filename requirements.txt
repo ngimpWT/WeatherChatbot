@@ -1,0 +1,6 @@
+langchain
+langchain-xai
+streamlit
+requests
+python-dotenv
+pytest
